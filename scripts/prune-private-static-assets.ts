@@ -7,18 +7,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {PRIVATE_R2_ONLY_ROOTS} from '../src/data/private-r2-paths.js';
 
 /** Default Cloudflare Build Output v1 public Static Assets directory. */
 export const DEFAULT_STATIC_ASSETS_DIR =
   '.cloudflare/output/v1/workers/default/assets';
 
 /** Relative paths under `assets/` that must remain private in R2 only. */
-export const PRIVATE_STATIC_ASSET_PATHS = [
-  'data/v1/feeds',
-  'data/v1/transfers',
-  'data/v1/registry.capnp.bin',
-  'data/v1/index.json',
-] as const;
+export const PRIVATE_STATIC_ASSET_PATHS = PRIVATE_R2_ONLY_ROOTS.map(
+  (root) => `data/v1/${root.replace(/\/$/, '')}`,
+);
 
 /** Result returned by {@link prunePrivateStaticAssets}. */
 export interface PrunePrivateStaticAssetsResult {

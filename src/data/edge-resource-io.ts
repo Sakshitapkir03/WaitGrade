@@ -1,5 +1,6 @@
 import {env} from 'cloudflare:workers';
 import {logEdgeEvent} from './edge-logging.js';
+import {isPrivateR2OnlyRelPath} from './private-r2-paths.js';
 
 /** Isolate in-memory TTL (`5m`) balancing fresh R2 snapshots against edge compute. */
 export const ISOLATE_TTL_MS = 5 * 60 * 1000;
@@ -192,20 +193,7 @@ function isSafeDataRelPath(cleanRel: string): boolean {
     .every((seg) => seg.length > 0 && seg !== '.' && seg !== '..');
 }
 
-/**
- * Returns `true` for compiled artifacts that must be read exclusively from R2
- * (`DATA_BUCKET`) and never fall back to public Static Assets (`ASSETS`).
- */
-export function isPrivateR2OnlyRelPath(cleanRel: string): boolean {
-  const lower = cleanRel.toLowerCase();
-  return (
-    lower === 'index.json' ||
-    lower === 'registry.capnp.bin' ||
-    lower.startsWith('feeds/') ||
-    lower.startsWith('transfers/') ||
-    lower.endsWith('.capnp.bin')
-  );
-}
+export {isPrivateR2OnlyRelPath};
 
 async function readEdgeResource<T>(
   request: Request,
