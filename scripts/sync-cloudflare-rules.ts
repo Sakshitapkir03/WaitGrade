@@ -36,7 +36,6 @@ export const REQUIRED_RATELIMIT_EXCLUSIONS = [
   '/data/',
   '/robots.txt',
   '/sitemap.xml',
-  '/changes.xml',
   '/favicon',
 ] as const;
 /** Dynamic route prefixes that must be covered by rate limiting. */
@@ -46,6 +45,7 @@ export const REQUIRED_RATELIMIT_DYNAMIC_PATHS = [
   '/api/v1/',
   '/badge/',
   '/og/',
+  '/changes.xml',
 ] as const;
 
 /** Union of managed Cloudflare Rulesets phase names. */
