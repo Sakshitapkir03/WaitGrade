@@ -68,6 +68,7 @@ Scope a zone-level API token to `waitgrade.org` with:
 - Zone > Dynamic URL Redirects > Edit
 - Zone > Cache Rules > Edit
 - Zone > Zone WAF > Edit
+- Zone > Rate Limiting > Edit
 - Zone > Zone Settings > Edit (optional; required to sync `zone_settings`)
 - Zone > Bot Management > Edit (optional; required to sync `bot_management`)
 
@@ -101,10 +102,14 @@ Flags supported by `scripts/sync-cloudflare-rules.ts`:
   via the Cloudflare API.
 - `--config <path>`: Uses an alternate ruleset config file.
 - `--strict`: Fails non-zero when credentials or zone permissions are missing.
+- `--fail-on-diff`: With `--plan`, fails non-zero when the live zone differs
+  from the config or could not be compared.
 
 ## CI Workflow
 
 `.github/workflows/cloudflare-rules.yml` runs `npm run cf:rules:plan` on pull
 requests touching `infra/cloudflare/**`, `scripts/sync-cloudflare-rules.ts`, or
 `scripts/lib/cloudflare-zone-sync.ts`. Use `workflow_dispatch` with `apply=true`
-to push approved changes.
+to push approved changes. A daily scheduled run checks for drift with
+`npm run cf:rules:plan -- --strict --fail-on-diff`, failing when the live zone
+no longer matches the config; it never applies anything.

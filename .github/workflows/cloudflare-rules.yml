@@ -14,6 +14,9 @@ on:
         type: boolean
         required: false
         default: false
+  schedule:
+    # Daily read-only drift check; it never applies anything.
+    - cron: '17 6 * * *'
 
 permissions:
   contents: read
@@ -32,8 +35,12 @@ jobs:
         uses: ./.github/actions/setup-node-deps
 
       - name: Plan Cloudflare rulesets
-        if: github.event_name == 'pull_request' || inputs.apply != true
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.apply != true)
         run: npm run cf:rules:plan
+
+      - name: Check live Cloudflare config for drift
+        if: github.event_name == 'schedule' && github.repository == 'ColtonProvias/WaitGrade'
+        run: npm run cf:rules:plan -- --strict --fail-on-diff
 
       - name: Apply Cloudflare rulesets
         if: github.event_name == 'workflow_dispatch' && inputs.apply == true

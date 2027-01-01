@@ -73,6 +73,8 @@ export interface SyncArgs {
   mode: 'plan' | 'apply';
   configPath: string;
   strict: boolean;
+  /** Exits non-zero when `plan` finds drift or cannot compare the live zone. */
+  failOnDiff: boolean;
 }
 /** Outcome returned by `syncCloudflareRules`. */
 export interface SyncResult {
@@ -177,12 +179,22 @@ export function parseSyncArgs(argv: readonly string[]): SyncArgs {
   if (apply && args.includes('--plan')) {
     throw new Error('Pass either --plan or --apply, not both.');
   }
+  const failOnDiff = args.includes('--fail-on-diff');
+  if (apply && failOnDiff) {
+    throw new Error('--fail-on-diff only applies to --plan.');
+  }
   const cfg = takeArg(args, '--config');
   return {
     mode: apply ? 'apply' : 'plan',
     configPath: cfg ? resolve(cfg) : DEFAULT_RULESETS_PATH,
     strict: args.includes('--strict'),
+    failOnDiff,
   };
+}
+
+/** Returns the `plan` entries that differ from the config (everything not "up to date"). */
+export function findDrift(diffs: readonly string[]): string[] {
+  return diffs.filter((d) => !d.includes(': up to date'));
 }
 
 /** Resolves zone ID from `envZoneId` or `GET /zones?name=<zoneName>`. */
@@ -329,6 +341,19 @@ export async function main(
     zoneId: process.env.CLOUDFLARE_ZONE_ID,
   });
   console.log(`[cf-rules] ${args.mode} ${res.zone}: ${res.status}.`);
+  if (args.failOnDiff) {
+    if (res.status !== 'planned') {
+      throw new Error(
+        `Could not compare the live zone with the config: ${res.reason ?? res.status}`,
+      );
+    }
+    const drift = findDrift(res.diffs);
+    if (drift.length > 0) {
+      throw new Error(
+        `Live zone differs from the config in ${drift.length} item(s): ${drift.join('; ')}`,
+      );
+    }
+  }
 }
 
 if (
