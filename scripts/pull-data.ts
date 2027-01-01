@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import {dirname, join, relative, resolve, sep} from 'node:path';
+import {isPrivateR2OnlyRelPath} from '../src/data/private-r2-paths.js';
 import {
   DEFAULT_DATA_V1_DIR,
   R2_BUCKET_NAME,
@@ -220,6 +221,16 @@ export async function pullSnapshotsFromSource(
           entry.bytes,
         ),
     );
+    if (opts.mode === 'http') {
+      const privateRels = missingOrStale
+        .map(([rel]) => rel)
+        .filter((rel) => isPrivateR2OnlyRelPath(rel));
+      if (privateRels.length > 0) {
+        throw new Error(
+          `HTTP mode cannot download ${privateRels.length} private R2-only file(s), such as ${privateRels[0]}, because they are not served publicly. Use --r2 with R2 credentials, or --source-dir with a local snapshot.`,
+        );
+      }
+    }
 
     let downloaded = 0;
     const concurrency =

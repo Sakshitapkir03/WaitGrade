@@ -86,7 +86,7 @@ sources` (configured in `deny.toml`).
 
 ```bash
 npm install                     # Install dependencies
-npm run pull:data               # Pull & SHA-256 verify R2 snapshots -> v1/
+npm run pull:data               # Pull & SHA-256 verify snapshots -> v1/ (private shards need --r2)
 npm run config:vet              # Validate CUE config schemas & foreign keys
 npm run schema:check            # Validate Cap'n Proto schedule shard schema
 npm run build:wasm              # Compile Rust/Cap'n Proto evaluator -> WASM (auto-run by dev/build/preview via scripts/ensure-wasm.ts)

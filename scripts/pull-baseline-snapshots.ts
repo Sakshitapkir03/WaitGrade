@@ -1,7 +1,9 @@
 /**
  * Pulls baseline SHA-256 verified snapshot artifacts before builds or refreshes.
  * Prefers R2 when Cloudflare credentials are present and falls back to HTTP
- * snapshot mirrors. Fails loudly if `registry.capnp.bin` is absent afterwards.
+ * snapshot mirrors, which serve only public files: private R2-only artifacts such
+ * as `registry.capnp.bin` need R2 credentials or synthetic fixtures. Fails loudly
+ * if `registry.capnp.bin` is absent afterwards.
  */
 
 import {spawnSync} from 'node:child_process';
@@ -153,7 +155,7 @@ export function pullBaselineSnapshots(
   const registryPath = path.join(snapshotDir, 'registry.capnp.bin');
   if (!existsSync(registryPath)) {
     throw new Error(
-      `Missing ${registryPath} after pulling baseline snapshots (${usedSource ?? 'no source succeeded'}). Ensure R2 or the snapshot mirror contains registry.capnp.bin.`,
+      `Missing ${registryPath} after pulling baseline snapshots (${usedSource ?? 'no source succeeded'}). registry.capnp.bin is private and only served from R2: set the R2 credentials, or build synthetic fixtures offline with WAITGRADE_SNAPSHOT_MODE=synthetic npm run build:fixtures.`,
     );
   }
 
